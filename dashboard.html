@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zain Perfumes - Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS for Excel Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-spray-can-sparkles"></i>
+                    <h2>زين للعطور</h2>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-target="home-section">
+                    <i class="fas fa-home"></i>
+                    <span>الرئيسية</span>
+                </li>
+                <li class="nav-item" data-target="products-section">
+                    <i class="fas fa-box-open"></i>
+                    <span>المنتجات</span>
+                </li>
+                <li class="nav-item" data-target="inventory-section">
+                    <i class="fas fa-warehouse"></i>
+                    <span>المخزون</span>
+                </li>
+                <li class="nav-item" data-target="sales-section">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>المبيعات (POS)</span>
+                </li>
+                <li class="nav-item" data-target="history-section">
+                    <i class="fas fa-history"></i>
+                    <span>سجل الحركة</span>
+                </li>
+                <li class="nav-item" data-target="sold-section">
+                    <i class="fas fa-chart-line"></i>
+                    <span>المنتجات المباعة</span>
+                </li>
+                <!-- Online Orders Tab -->
+                <li class="nav-item" data-target="online-orders-section" id="nav-online-orders">
+                    <i class="fas fa-globe"></i>
+                    <span>الطلبات أونلاين</span>
+                    <span class="badge" id="online-orders-badge" style="background: var(--gold-primary); color: #111; font-size: 11px; padding: 2px 6px; border-radius: 10px; margin-right: auto; display: none;">0</span>
+                </li>
+                <!-- Manager Only Tab for Role permissions -->
+                <li class="nav-item manager-only" data-target="permissions-section" id="nav-permissions">
+                    <i class="fas fa-user-shield"></i>
+                    <span>صلاحيات الموظف (زين)</span>
+                </li>
+                <!-- Manager Only Tab for Product sales report -->
+                <li class="nav-item manager-only" data-target="reports-section" id="nav-reports">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <span>تقارير حركة الأصناف</span>
+                </li>
+                <!-- Manager Only Tab for Delivery Men Management -->
+                <li class="nav-item manager-only" data-target="delivery-men-section" id="nav-delivery-men">
+                    <i class="fas fa-motorcycle"></i>
+                    <span>إدارة المناديب</span>
+                </li>
+                <li class="nav-item" onclick="handleLogout()" style="margin-top: 30px; color: #ef4444; border-right-color: #ef4444;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>تسجيل الخروج</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-links">
+                    <a href="index.html">الصفحة الرئيسية</a>
+                    <a href="store.html">المتجر</a>
+                    <a href="delivery.html">المندوبين</a>
+                </div>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="ابحث عن منتج، كود، مورد...">
+                </div>
+                <div class="topbar-actions">
+                    <div class="action-btn notifications" id="notifications-bell-btn" style="cursor: pointer;">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notifications-bell-badge" style="display: none;">0</span>
+                    </div>
+                    <div class="user-profile" onclick="handleLogout()" title="تسجيل الخروج" style="display: flex; align-items: center; gap: 12px; cursor: pointer; transition: var(--transition);">
+                        <div class="avatar" style="transition: var(--transition);"><i class="fas fa-user"></i></div>
+                        <span style="color: var(--text-main); font-weight: 600;">المدير</span>
+                        <i class="fas fa-sign-out-alt" style="color: #ef4444; font-size: 16px; margin-right: 5px;" title="تسجيل الخروج"></i>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sections Container -->
+            <div class="sections-container">
+                
+                <!-- Home Section -->
+                <section id="home-section" class="content-section active">
+                    <div class="section-header">
+                        <h1>نظرة عامة</h1>
+                        <p>ملخص لأداء المتجر والمبيعات</p>
+                    </div>
+
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card clickable" data-target="products-section">
+                            <div class="stat-icon"><i class="fas fa-boxes"></i></div>
+                            <div class="stat-info">
+                                <h3>إجمالي المنتجات</h3>
+                                <h2 id="stat-total-products">1,254</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card success clickable" data-target="inventory-section">
+                            <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-info">
+                                <h3>متوفر في المخزون</h3>
+                                <h2 id="stat-available-stock">1,100</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card warning clickable" data-target="inventory-section">
+                            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-info">
+                                <h3>منخفض الكمية</h3>
+                                <h2 id="stat-low-stock">104</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card danger clickable" data-target="inventory-section">
+                            <div class="stat-icon"><i class="fas fa-times-circle"></i></div>
+                            <div class="stat-info">
+                                <h3>غير متوفر</h3>
+                                <h2 id="stat-out-stock">50</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card primary clickable" data-target="sales-section">
+                            <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                            <div class="stat-info">
+                                <h3>مبيعات اليوم</h3>
+                                <h2 id="stat-sales-today">3,450 ج.م</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card primary clickable" data-target="sold-section">
+                            <div class="stat-icon"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="stat-info">
+                                <h3>مبيعات الشهر</h3>
+                                <h2 id="stat-sales-month">45,200 ج.م</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card profit clickable" data-target="sold-section">
+                            <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+                            <div class="stat-info">
+                                <h3>إجمالي الأرباح</h3>
+                                <h2 id="stat-total-profit">18,400 ج.م</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card clickable primary" data-target="delivery-men-section" style="background: rgba(212, 175, 55, 0.03); border: 1px solid rgba(212, 175, 55, 0.15);">
+                            <div class="stat-icon" style="background: rgba(212, 175, 55, 0.1); color: var(--gold-primary);"><i class="fas fa-motorcycle"></i></div>
+                            <div class="stat-info">
+                                <h3>مناديب التوصيل</h3>
+                                <h2 id="stat-delivery-count">0 مندوب</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-container">
+                            <h3>مبيعات آخر 7 أيام</h3>
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                        <div class="chart-container">
+                            <h3>أفضل المنتجات مبيعاً</h3>
+                            <canvas id="topProductsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Sales Table -->
+                    <div class="table-container">
+                        <div class="table-header">
+                            <h3>آخر 10 عمليات بيع</h3>
+                        </div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>المنتج</th>
+                                    <th>الكمية</th>
+                                    <th>الإجمالي</th>
+                                    <th>الوقت</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>#INV-001</td>
+                                    <td>عطر العود الملكي</td>
+                                    <td>2</td>
+                                    <td>240 ج.م</td>
+                                    <td>منذ 10 دقائق</td>
+                                    <td><span class="status completed">مكتمل</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-002</td>
+                                    <td>مسك الغزال</td>
+                                    <td>1</td>
+                                    <td>80 ج.م</td>
+                                    <td>منذ 45 دقيقة</td>
+                                    <td><span class="status completed">مكتمل</span></td>
+                                </tr>
+                                <tr>
+                                    <td>#INV-003</td>
+                                    <td>عنبر أصيل</td>
+                                    <td>3</td>
+                                    <td>150 ج.م</td>
+                                    <td>منذ ساعة</td>
+                                    <td><span class="status completed">مكتمل</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Products Section -->
+                <section id="products-section" class="content-section">
+                    <div class="section-header flex-between">
+                        <div>
+                            <h1>إدارة المنتجات</h1>
+                            <p>عرض وتعديل كافة المنتجات المسجلة</p>
+                        </div>
+                        <button id="btn-add-product-main" class="btn btn-primary" onclick="openAddProductModal()"><i class="fas fa-plus"></i> إضافة منتج جديد</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>اسم المنتج</th>
+                                    <th>كود / باركود</th>
+                                    <th>التصنيف</th>
+                                    <th>السعر</th>
+                                    <th>الكمية</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><div class="product-img"><i class="fas fa-spray-can"></i></div></td>
+                                    <td>عطر العود الملكي</td>
+                                    <td>SKU-1001<br><small>123456789</small></td>
+                                    <td>عطور شرقية</td>
+                                    <td>120 ج.م</td>
+                                    <td>45</td>
+                                    <td><span class="status available">متوفر</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            <button class="icon-btn edit"><i class="fas fa-edit"></i></button>
+                                            <button class="icon-btn print"><i class="fas fa-barcode"></i></button>
+                                            <button class="icon-btn delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><div class="product-img"><i class="fas fa-spray-can"></i></div></td>
+                                    <td>مسك الغزال</td>
+                                    <td>SKU-1002<br><small>987654321</small></td>
+                                    <td>مسك</td>
+                                    <td>80 ج.م</td>
+                                    <td>5</td>
+                                    <td><span class="status low-stock">منخفض</span></td>
+                                    <td>
+                                        <div class="actions">
+                                            <button class="icon-btn edit"><i class="fas fa-edit"></i></button>
+                                            <button class="icon-btn print"><i class="fas fa-barcode"></i></button>
+                                            <button class="icon-btn delete"><i class="fas fa-trash"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination for Products Table -->
+                    <div class="pagination-wrapper flex-between mt-4">
+                        <span class="pagination-info" id="products-pagination-info">عرض 1 - 10 من 4 أصناف</span>
+                        <div class="pagination-buttons">
+                            <button class="btn btn-sm btn-secondary" id="btn-products-prev" onclick="window.changeProductsPage(-1)"><i class="fas fa-chevron-right"></i> السابق</button>
+                            <button class="btn btn-sm btn-secondary" id="btn-products-next" onclick="window.changeProductsPage(1)">التالي <i class="fas fa-chevron-left"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Inventory Section -->
+                <section id="inventory-section" class="content-section">
+                    <div class="section-header flex-between">
+                        <div>
+                            <h1>المخزون</h1>
+                            <p>إدارة الكميات وجرد المخازن</p>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="openTransferModal()"><i class="fas fa-exchange-alt"></i> تحويل بين المخازن</button>
+                            <button class="btn btn-primary" onclick="openAuditModal()"><i class="fas fa-clipboard-list"></i> جرد يدوي</button>
+                        </div>
+                    </div>
+
+                    <!-- Multi-Warehouse Inventory Stats -->
+                    <div class="inventory-stats-grid">
+                        <div class="inv-stat-card">
+                            <div class="icon main-inv"><i class="fas fa-warehouse"></i></div>
+                            <div class="info">
+                                <small>مخزون المخزن الرئيسي</small>
+                                <h3 id="total-main-stock">0 وحدة</h3>
+                            </div>
+                        </div>
+                        <div class="inv-stat-card">
+                            <div class="icon shop-inv"><i class="fas fa-store"></i></div>
+                            <div class="info">
+                                <small>مخزون المعرض (المحل)</small>
+                                <h3 id="total-showroom-stock">0 وحدة</h3>
+                            </div>
+                        </div>
+                        <div class="inv-stat-card">
+                            <div class="icon value-inv"><i class="fas fa-coins"></i></div>
+                            <div class="info">
+                                <small>إجمالي قيمة البضاعة</small>
+                                <h3 id="total-inventory-value">0 ج.م</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية الحالية</th>
+                                    <th>قيمة المخزون</th>
+                                    <th>آخر تحديث</th>
+                                    <th>العمليات السريعة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>عطر العود الملكي</td>
+                                    <td>45 وحدة</td>
+                                    <td>5,400 ج.م</td>
+                                    <td>2026-05-19 10:30</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success" onclick="adjustStock('عطر العود الملكي', 'add', 120, this)"><i class="fas fa-plus"></i> إضافة</button>
+                                        <button class="btn btn-sm btn-danger" onclick="adjustStock('عطر العود الملكي', 'deduct', 120, this)"><i class="fas fa-minus"></i> خصم</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>مسك الغزال</td>
+                                    <td>5 وحدات</td>
+                                    <td>400 ج.م</td>
+                                    <td>2026-05-18 14:20</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success" onclick="adjustStock('مسك الغزال', 'add', 80, this)"><i class="fas fa-plus"></i> إضافة</button>
+                                        <button class="btn btn-sm btn-danger" onclick="adjustStock('مسك الغزال', 'deduct', 80, this)"><i class="fas fa-minus"></i> خصم</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination for Inventory Table -->
+                    <div class="pagination-wrapper flex-between mt-4">
+                        <span class="pagination-info" id="inventory-pagination-info">عرض 1 - 10 من 4 أصناف</span>
+                        <div class="pagination-buttons">
+                            <button class="btn btn-sm btn-secondary" id="btn-inventory-prev" onclick="window.changeInventoryPage(-1)"><i class="fas fa-chevron-right"></i> السابق</button>
+                            <button class="btn btn-sm btn-secondary" id="btn-inventory-next" onclick="window.changeInventoryPage(1)">التالي <i class="fas fa-chevron-left"></i></button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sales Section (POS) -->
+                <section id="sales-section" class="content-section">
+                    <div class="section-header">
+                        <h1>نقطة البيع (POS)</h1>
+                        <p>تسجيل عمليات البيع وإصدار الفواتير</p>
+                    </div>
+                    <div class="pos-layout">
+                        <div class="pos-products">
+                            <div class="search-bar mb-4">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="البحث عن منتج لإضافته للفاتورة...">
+                            </div>
+                            <div class="products-grid">
+                                <!-- Dummy Products for POS -->
+                                <div class="pos-item">
+                                    <div class="icon"><i class="fas fa-spray-can"></i></div>
+                                    <h4>عطر العود الملكي</h4>
+                                    <p>120 ج.م</p>
+                                </div>
+                                <div class="pos-item">
+                                    <div class="icon"><i class="fas fa-spray-can"></i></div>
+                                    <h4>مسك الغزال</h4>
+                                    <p>80 ج.م</p>
+                                </div>
+                                <div class="pos-item">
+                                    <div class="icon"><i class="fas fa-spray-can"></i></div>
+                                    <h4>عنبر أصيل</h4>
+                                    <p>50 ج.م</p>
+                                </div>
+                                <div class="pos-item">
+                                    <div class="icon"><i class="fas fa-spray-can"></i></div>
+                                    <h4>ورد طائفي</h4>
+                                    <p>90 ج.م</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pos-invoice">
+                            <div class="invoice-header">
+                                <h3>تفاصيل الفاتورة #INV-004</h3>
+                                <div id="invoice-customer-info" style="margin-top: 10px; font-size: 14px; color: var(--text-muted); display: none;">
+                                    <p><strong>العميل:</strong> <span id="display-customer-name"></span></p>
+                                    <p><strong>الهاتف:</strong> <span id="display-customer-phone"></span></p>
+                                </div>
+                            </div>
+                            <div class="invoice-items" id="invoice-items-container">
+                                <!-- Dynamic items will be added here -->
+                                <div style="text-align:center; color: var(--text-muted); padding: 20px;">
+                                    الرجاء اختيار منتجات لإضافتها للفاتورة
+                                </div>
+                            </div>
+                            <div class="invoice-summary">
+                                <div class="summary-line">
+                                    <span>المجموع:</span>
+                                    <span id="invoice-subtotal">$0</span>
+                                </div>
+                                <div class="summary-line">
+                                    <span>الخصم:</span>
+                                    <span><input type="number" id="invoice-discount" value="0" min="0" style="width: 70px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-main); text-align: center; padding: 4px; border-radius: 4px; outline:none;"> ج.م</span>
+                                </div>
+                                <div class="summary-line total">
+                                    <span>الإجمالي المطلوب:</span>
+                                    <span id="invoice-total">$0</span>
+                                </div>
+                            </div>
+                            <div class="invoice-actions">
+                                <select class="payment-method" id="payment-method-select">
+                                    <option value="cash">كاش (نقدي)</option>
+                                    <option value="transfer">تحويل بنكي</option>
+                                </select>
+                                <input type="text" id="transfer-proof" placeholder="رقم الحساب أو الهاتف المحول منه كإثبات" class="customer-name" style="display: none; margin-top: 10px;">
+                                <input type="text" id="customer-name" placeholder="اسم العميل (مطلوب للربط)" class="customer-name" style="margin-top: 10px;">
+                                <div class="phone-whatsapp-container" style="display: flex; gap: 8px; margin-top: 10px; width: 100%;">
+                                    <input type="tel" id="customer-phone" placeholder="رقم هاتف العميل (لإرسال الفاتورة)" class="customer-name" style="margin: 0; flex: 1;">
+                                    <button type="button" class="btn-whatsapp" onclick="sendWhatsAppInvoice()" title="إرسال الفاتورة عبر واتساب">
+                                        <i class="fab fa-whatsapp"></i>
+                                    </button>
+                                </div>
+                                <button class="btn btn-primary btn-block" style="margin-top: 10px;" onclick="processInvoice()"><i class="fas fa-print"></i> حفظ وطباعة الفاتورة</button>
+                                <button type="button" class="btn-whatsapp-full" onclick="sendWhatsAppInvoice()"><i class="fab fa-whatsapp"></i> إرسال الفاتورة عبر واتساب</button>
+                                <button type="button" onclick="downloadPOSInvoicePDF()" style="width:100%; margin-top:8px; padding:11px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.4); border-radius:8px; color:#ef4444; font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif; font-size:14px; display:flex; align-items:center; justify-content:center; gap:7px; transition:all .2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'" title="تنزيل الفاتورة PDF لإرسالها للعميل يدوياً">
+                                    <i class="fas fa-file-pdf" style="font-size:16px;"></i> تنزيل الفاتورة PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- History Section -->
+                <section id="history-section" class="content-section">
+                    <div class="section-header">
+                        <h1>سجل الحركة</h1>
+                        <p>تتبع كل العمليات التي تمت على المنتجات</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>التاريخ والوقت</th>
+                                    <th>المنتج</th>
+                                    <th>نوع العملية</th>
+                                    <th>الكمية (قبل / بعد)</th>
+                                    <th>المستخدم</th>
+                                    <th>ملاحظات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2026-05-19 14:30</td>
+                                    <td>مسك الغزال</td>
+                                    <td><span class="badge-op op-sell">بيع</span></td>
+                                    <td>6 ➔ 5</td>
+                                    <td>المدير</td>
+                                    <td>فاتورة #INV-002</td>
+                                </tr>
+                                <tr>
+                                    <td>2026-05-19 10:00</td>
+                                    <td>عطر العود الملكي</td>
+                                    <td><span class="badge-op op-add">إضافة كمية</span></td>
+                                    <td>25 ➔ 45</td>
+                                    <td>أحمد (مخزن)</td>
+                                    <td>توريد جديد</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Sold Products Section -->
+                <section id="sold-section" class="content-section">
+                    <div class="section-header">
+                        <h1>المنتجات المباعة</h1>
+                        <p>إحصائيات المنتجات المباعة والإيرادات</p>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>المنتج</th>
+                                    <th>الكمية المباعة (إجمالي)</th>
+                                    <th>عدد مرات البيع</th>
+                                    <th>إجمالي الإيرادات</th>
+                                    <th>آخر تاريخ بيع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>عطر العود الملكي</td>
+                                    <td>150</td>
+                                    <td>85</td>
+                                    <td>18,000 ج.م</td>
+                                    <td>2026-05-19</td>
+                                </tr>
+                                <tr>
+                                    <td>ورد طائفي</td>
+                                    <td>120</td>
+                                    <td>90</td>
+                                    <td>10,800 ج.م</td>
+                                    <td>2026-05-18</td>
+                                </tr>
+                                <tr>
+                                    <td>عنبر أصيل</td>
+                                    <td>80</td>
+                                    <td>40</td>
+                                    <td>4,000 ج.م</td>
+                                    <td>2026-05-19</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Permissions Section (Manager Only) -->
+                <section id="permissions-section" class="content-section">
+                    <div class="section-header">
+                        <h1>إدارة صلاحيات الموظف (زين)</h1>
+                        <p>بصفتك مديراً للنظام، يمكنك اختيار الصفحات والميزات التي يُسمح للموظف "زين" برؤيتها والتفاعل معها.</p>
+                    </div>
+
+                    <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(212, 175, 55, 0.15); border-radius: 12px; padding: 25px; margin-top: 20px;">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                            <div style="background: rgba(212,175,55,0.1); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold-primary); font-size: 24px;">
+                                <i class="fas fa-user-shield"></i>
+                            </div>
+                            <div>
+                                <h3 style="color: #fff; margin: 0; font-size: 18px;">الموظف الحالي: زين (Zain)</h3>
+                                <p style="color: var(--text-muted); margin: 5px 0 0 0; font-size: 13px;">تتحكم هذه الإعدادات بالوصول المباشر للواجهة والقوائم الجانبية</p>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                            <!-- Permission Card: POS -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #10b981; font-size: 20px;"><i class="fas fa-shopping-cart"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">شاشة المبيعات (POS)</h4>
+                                        <small style="color: var(--text-muted);">عرض شاشة البيع وإصدار الفواتير للعملاء</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-pos" checked onchange="toggleZainPermission('pos')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Products -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #3b82f6; font-size: 20px;"><i class="fas fa-box-open"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">إدارة المنتجات</h4>
+                                        <small style="color: var(--text-muted);">إضافة، تعديل، طباعة باركود وحذف العطور</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-products" checked onchange="toggleZainPermission('products')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Inventory -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #f59e0b; font-size: 20px;"><i class="fas fa-warehouse"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">حركة المخازن والجرد</h4>
+                                        <small style="color: var(--text-muted);">تعديل الكميات، تفعيل الجرد، والتحويل المخزني</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-inventory" checked onchange="toggleZainPermission('inventory')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: History -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #8b5cf6; font-size: 20px;"><i class="fas fa-history"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">سجل حركة العمليات</h4>
+                                        <small style="color: var(--text-muted);">رؤية العمليات والوارد والصادر والبيع التاريخي</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-history" checked onchange="toggleZainPermission('history')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Add Product -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #10b981; font-size: 20px;"><i class="fas fa-plus-circle"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">إضافة أصناف جديدة</h4>
+                                        <small style="color: var(--text-muted);">السماح للموظف بإدخال أصناف وعطور جديدة للنظام</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-add-product" checked onchange="toggleZainPermission('add-product')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Delete Product -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #ef4444; font-size: 20px;"><i class="fas fa-trash-alt"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">حذف الأصناف</h4>
+                                        <small style="color: var(--text-muted);">السماح للموظف بمسح وإزالة الأصناف تماماً من النظام</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-delete-product" checked onchange="toggleZainPermission('delete-product')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Reports -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #ec4899; font-size: 20px;"><i class="fas fa-chart-line"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">المنتجات المباعة والتقارير</h4>
+                                        <small style="color: var(--text-muted);">رؤية إجمالي الأرباح الشهرية وإيرادات الأصناف</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-sold" checked onchange="toggleZainPermission('sold')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+
+                            <!-- Permission Card: Online Orders -->
+                            <div style="background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; padding: 20px; display: flex; align-items: center; justify-content: space-between;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="color: #d4af37; font-size: 20px;"><i class="fas fa-globe"></i></div>
+                                    <div>
+                                        <h4 style="color: #fff; margin: 0; font-size: 15px;">الطلبات الإلكترونية (أونلاين)</h4>
+                                        <small style="color: var(--text-muted);">رؤية وإدارة وتأكيد طلبيات العملاء القادمة من الموقع</small>
+                                    </div>
+                                </div>
+                                <label class="switch-perm">
+                                    <input type="checkbox" id="perm-online-orders" checked onchange="toggleZainPermission('online-orders')">
+                                    <span class="slider-perm"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 30px; text-align: left;">
+                            <button onclick="applyPermissionsToUI(); alert('✅ تم حفظ وتطبيق صلاحيات الموظف زين بنجاح!')" class="btn btn-primary" style="background: var(--gold-primary); color: #111; border: none; font-weight: bold; padding: 12px 25px;">
+                                <i class="fas fa-save" style="margin-left: 8px;"></i> حفظ وتطبيق الصلاحيات فوراً
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- EmailJS Automation Configuration Panel (Manager Only) -->
+                    <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(212, 175, 55, 0.15); border-radius: 12px; padding: 25px; margin-top: 30px;">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                            <div style="background: rgba(212,175,55,0.1); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--gold-primary); font-size: 24px;">
+                                <i class="fas fa-envelope-open-text"></i>
+                            </div>
+                            <div>
+                                <h3 style="color: #fff; margin: 0; font-size: 18px;">إعدادات الفواتير التلقائية (البريد الإلكتروني)</h3>
+                                <p style="color: var(--text-muted); margin: 5px 0 0 0; font-size: 13px;">اربط حساب EmailJS الخاص بك لإرسال الفواتير للعملاء تلقائياً في الخلفية فور تأكيد الطلب</p>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                            <div class="modal-form-group" style="margin-bottom:0;">
+                                <label style="color: var(--text-muted); font-size: 13px; font-weight: bold; display: block; margin-bottom: 8px;">Public Key (مفتاح الـ API العام)</label>
+                                <input type="text" id="emailjs-public-key" placeholder="مثال: user_XYZ123..." style="width:100%; padding:10px; background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-main); border-radius:6px; outline:none; font-family: monospace;">
+                            </div>
+                            <div class="modal-form-group" style="margin-bottom:0;">
+                                <label style="color: var(--text-muted); font-size: 13px; font-weight: bold; display: block; margin-bottom: 8px;">Service ID (معرّف الخدمة)</label>
+                                <input type="text" id="emailjs-service-id" placeholder="مثال: service_gmail..." style="width:100%; padding:10px; background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-main); border-radius:6px; outline:none; font-family: monospace;">
+                            </div>
+                            <div class="modal-form-group" style="margin-bottom:0;">
+                                <label style="color: var(--text-muted); font-size: 13px; font-weight: bold; display: block; margin-bottom: 8px;">Template ID (معرّف القالب)</label>
+                                <input type="text" id="emailjs-template-id" placeholder="مثال: template_invoice..." style="width:100%; padding:10px; background:var(--bg-color); border:1px solid var(--border-color); color:var(--text-main); border-radius:6px; outline:none; font-family: monospace;">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 25px; display: flex; gap: 15px; justify-content: flex-start;">
+                            <button onclick="saveEmailSettings()" class="btn btn-primary" style="background: var(--gold-primary); color: #111; border: none; font-weight: bold; padding: 10px 20px;">
+                                <i class="fas fa-save" style="margin-left: 6px;"></i> حفظ وتفعيل ربط البريد
+                            </button>
+                            <button onclick="clearEmailSettings()" class="btn btn-secondary" style="padding: 10px 20px;">
+                                <i class="fas fa-trash-alt" style="margin-left: 6px;"></i> مسح الإعدادات
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Online Orders Section -->
+                <section id="online-orders-section" class="content-section">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                        <div>
+                            <h1>الطلبات الإلكترونية (أونلاين)</h1>
+                            <p>متابعة وتأكيد الطلبات القادمة من موقع المتجر الإلكتروني مباشرة</p>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <button id="btn-clear-all-orders" class="btn btn-danger" onclick="clearAllOnlineOrders()" style="padding: 8px 16px; display: none;">
+                                <i class="fas fa-trash-alt" style="margin-left: 6px;"></i>مسح جميع الطلبات
+                            </button>
+                            <button class="btn btn-success" onclick="exportOnlineOrdersToExcel()" style="padding: 8px 16px; background:#10b981; color:#fff; border:none; font-weight:bold; display:flex; align-items:center; gap:6px;" title="تصدير الطلبات أونلاين إلى Excel">
+                                <i class="fas fa-file-excel" style="font-size:16px;"></i> تصدير Excel
+                            </button>
+                            <button class="btn btn-secondary" onclick="loadOnlineOrders()" style="padding: 8px 16px;"><i class="fas fa-sync" style="margin-left: 6px;"></i>تحديث الطلبات</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                         <table class="data-table" id="online-orders-table">
+                             <thead>
+                                 <tr>
+                                     <th>رقم الطلب</th>
+                                     <th>العميل وهاتفه</th>
+                                     <th>العنوان واللوكيشن</th>
+                                     <th>المنتجات المطلوبة</th>
+                                     <th>الإجمالي</th>
+                                     <th>تاريخ الطلب</th>
+                                     <th>المندوب المسؤول</th>
+                                     <th>الحالة</th>
+                                     <th>الإجراءات والتحكم</th>
+                                 </tr>
+                             </thead>
+                             <tbody id="online-orders-tbody">
+                                 <!-- Online Orders dynamically loaded from localStorage -->
+                             </tbody>
+                         </table>
+                    </div>
+                </section>
+
+                <!-- Delivery Men Section (Manager Only) -->
+                <section id="delivery-men-section" class="content-section">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                        <div>
+                            <h1>إدارة مناديب التوصيل</h1>
+                            <p>إدارة وتعيين وتتبع مناديب الشحن والبيانات الرسمية الخاصة بهم | <a href="delivery.html" target="_blank" style="color: var(--gold-primary); font-weight: bold; text-decoration: underline; font-size: 13px;"><i class="fas fa-external-link-alt" style="margin-left:4px;"></i>رابط بوابة المندوب لمتابعة الطلبات</a></p>
+                        </div>
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <button id="btn-add-delivery-man" class="btn btn-primary" onclick="openAddDeliveryManModal()" style="background:var(--gold-primary); color:#111; font-weight:bold;">
+                                <i class="fas fa-plus" style="margin-left: 6px;"></i>إضافة مندوب جديد
+                            </button>
+                            <button id="btn-export-delivery-men" class="btn" onclick="exportDeliveryMen()" title="تصدير قائمة المناديب كملف JSON" style="background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--text-main);">تصدير JSON</button>
+                            <button id="btn-import-delivery-men" class="btn" onclick="triggerImportDeliveryMen()" title="استيراد ملف JSON لقائمة المناديب" style="background:transparent; border:1px solid rgba(255,255,255,0.04); color:var(--text-main);">استيراد JSON</button>
+                            <input type="file" id="delivery-men-file-input" accept=".json" style="display:none" />
+                        </div>
+                    </div>
+
+                    <!-- Stats Grid for Delivery Men -->
+                    <div class="stats-grid" style="margin-bottom: 25px;">
+                        <div class="stat-card clickable">
+                            <div class="stat-icon" style="color: var(--gold-primary);"><i class="fas fa-motorcycle"></i></div>
+                            <div class="stat-info">
+                                <h3>إجمالي المناديب النشطين</h3>
+                                <h2 id="stat-total-delivery-men">0 مندوب</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card success clickable">
+                            <div class="stat-icon" style="color: #10b981;"><i class="fas fa-check-double"></i></div>
+                            <div class="stat-info">
+                                <h3>شحنات مكتملة (تم التوصيل)</h3>
+                                <h2 id="stat-completed-deliveries">0 شحنة</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card warning clickable">
+                            <div class="stat-icon" style="color: #f59e0b;"><i class="fas fa-truck-loading"></i></div>
+                            <div class="stat-info">
+                                <h3>شحنات قيد التوصيل</h3>
+                                <h2 id="stat-pending-deliveries">0 شحنة</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>الاسم الكامل</th>
+                                    <th>اسم المستخدم</th>
+                                    <th>الرقم القومي (14 رقم)</th>
+                                    <th>رقم المكنة / اللوحة</th>
+                                    <th>رقم الرخصة / البطاقة</th>
+                                    <th>كلمة المرور</th>
+                                    <th>العمليات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="delivery-men-tbody">
+                                <!-- Delivery Men dynamically loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Reports Section (Manager Only) -->
+                <section id="reports-section" class="content-section">
+                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                        <div>
+                            <h1>تقارير حركة ومبيعات الأصناف (المدير فقط)</h1>
+                            <p>تقرير إحصائي تفصيلي يوضح مبيعات كل صنف في المعرض (POS) وفي المتجر الإلكتروني (الويب سيت)</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button class="btn btn-primary" onclick="generateSalesReport()" style="background:var(--gold-primary); color:#111; font-weight:bold;"><i class="fas fa-sync" style="margin-left:6px;"></i>تحديث التقرير</button>
+                            <button class="btn btn-success" onclick="exportReportsToExcel()" id="btn-export-reports-excel" style="background: #10b981; color:#fff; font-weight:bold; border:none; display:flex; align-items:center; gap:6px;" title="تصدير تقرير المنتجات إلى Excel">
+                                <i class="fas fa-file-excel" style="font-size:16px;"></i> تصدير Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                        <div class="stat-card" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.15); display: flex;">
+                            <div class="stat-icon" style="color: #10b981;"><i class="fas fa-shopping-basket"></i></div>
+                            <div class="stat-info">
+                                <small>إجمالي مبيعات المعرض (POS)</small>
+                                <h2 id="report-pos-sales-qty" style="color: #fff; margin-top: 5px;">0 وحدة</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: rgba(59, 130, 246, 0.05); border: 1px solid rgba(59, 130, 246, 0.15); display: flex;">
+                            <div class="stat-icon" style="color: #3b82f6;"><i class="fas fa-globe"></i></div>
+                            <div class="stat-info">
+                                <small>إجمالي مبيعات الويب سيت (أونلاين)</small>
+                                <h2 id="report-online-sales-qty" style="color: #fff; margin-top: 5px;">0 وحدة</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card" style="background: rgba(212, 175, 55, 0.05); border: 1px solid rgba(212, 175, 55, 0.15); display: flex;">
+                            <div class="stat-icon" style="color: var(--gold-primary);"><i class="fas fa-coins"></i></div>
+                            <div class="stat-info">
+                                <small>إجمالي إيرادات المبيعات المحققة</small>
+                                <h2 id="report-total-sales-revenue" style="color: #fff; margin-top: 5px;">0 ج.م</h2>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المنتج</th>
+                                    <th>الكود SKU</th>
+                                    <th>سعر المنتج</th>
+                                    <th>مبيعات المعرض (POS)</th>
+                                    <th>مبيعات الويب سيت (أونلاين)</th>
+                                    <th>إجمالي المباع</th>
+                                    <th>إجمالي الإيرادات</th>
+                                    <th>المخزون (رئيسي / معرض)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reports-tbody">
+                                <!-- Dynamically calculated sales report lines -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Delivery Men Performance Report -->
+                    <div class="section-header" style="margin-top: 50px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px;">
+                        <div>
+                            <h1>📊 تقرير أداء وإنتاجية مناديب التوصيل</h1>
+                            <p>أداء ومبيعات مناديب التوصيل ونسبة النجاح وإجمالي التحصيل المالي لكل كابتن بالسيستم</p>
+                        </div>
+                        <button class="btn btn-success" onclick="exportDeliveryReportsToExcel()" style="background: #10b981; color:#fff; font-weight:bold; border:none; display:flex; align-items:center; gap:6px;" title="تصدير تقرير المناديب إلى Excel">
+                            <i class="fas fa-file-excel" style="font-size:16px;"></i> تصدير Excel أداء المناديب
+                        </button>
+                    </div>
+
+                    <div class="table-container" style="margin-bottom: 30px;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>اسم المندوب</th>
+                                    <th>اسم المستخدم</th>
+                                    <th>إجمالي الطلبات المسندة</th>
+                                    <th>شحنات مكتملة (تم التسليم)</th>
+                                    <th>شحنات مرتجعة (لم يستلم)</th>
+                                    <th>شحنات قيد التوصيل</th>
+                                    <th>نسبة نجاح التوصيل</th>
+                                    <th>إجمالي التحصيل المالي</th>
+                                    <th>إجمالي رسوم الشحن المحققة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="delivery-reports-tbody">
+                                <!-- Dynamically calculated delivery reports lines -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ===== DELIVERY SETTINGS CARD ===== -->
+                <section id="delivery-settings-section" class="content-section" style="display:block !important; padding-bottom:0;">
+                    <div style="background:rgba(212,175,55,0.04); border:1px solid rgba(212,175,55,0.2); border-radius:16px; padding:28px; margin-top:20px; max-width:540px;">
+                        <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+                            <div style="width:42px; height:42px; background:rgba(212,175,55,0.12); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px;">🚚</div>
+                            <div>
+                                <h3 style="color:var(--gold-primary); margin:0; font-size:16px;">إعدادات سعر التوصيل</h3>
+                                <p style="color:var(--text-muted); margin:0; font-size:12px;">المخزن في وسط البلد &mdash; تحديد سعر الكيلومتر ورسوم التوصيل</p>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px;">
+                            <div>
+                                <label style="color:var(--text-muted); font-size:12px; display:block; margin-bottom:6px;">🚚 رسوم التوصيل الأساسية (ج.م)</label>
+                                <input type="number" id="delivery-base-input" min="0" step="1" value="10"
+                                    style="width:100%; padding:10px 14px; background:rgba(15,23,42,0.6); border:1px solid rgba(212,175,55,0.3); border-radius:8px; color:#fff; font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; outline:none; text-align:center;"
+                                    placeholder="10">
+                            </div>
+                            <div>
+                                <label style="color:var(--text-muted); font-size:12px; display:block; margin-bottom:6px;">📍 سعر الكيلومتر (ج.م / كم)</label>
+                                <input type="number" id="delivery-perkm-input" min="1" step="1" value="7"
+                                    style="width:100%; padding:10px 14px; background:rgba(15,23,42,0.6); border:1px solid rgba(212,175,55,0.3); border-radius:8px; color:#fff; font-family:'Cairo',sans-serif; font-size:15px; font-weight:700; outline:none; text-align:center;"
+                                    placeholder="7">
+                            </div>
+                        </div>
+                        <div style="background:rgba(16,185,129,0.05); border:1px solid rgba(16,185,129,0.15); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13px; color:var(--text-muted);">
+                            مثال: منطقة على بُعد 8 كم → توصيل أساسي <strong id="preview-base" style="color:#10b981;">10</strong> + 8 كم &times; <strong id="preview-km" style="color:#10b981;">7</strong> = <strong id="preview-total" style="color:var(--gold-primary); font-size:14px;">66</strong> ج.م
+                        </div>
+                        <button onclick="saveDeliveryConfig()" style="width:100%; padding:12px; background:var(--gold-primary); border:none; border-radius:8px; color:#111; font-weight:800; font-size:14px; cursor:pointer; font-family:'Cairo',sans-serif; transition:all .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">
+                            ✅ حفظ وتطبيق إعدادات التوصيل فوراً
+                        </button>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Premium Reusable Modal -->
+    <div id="dashboard-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">العنوان</h3>
+                <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic Content Injected Here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Secure Login Screen Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-box">
+            <div class="logo">
+                <i class="fas fa-gem"></i>
+                <h2>لوحة تحكم عطور زين</h2>
+                <p>الرجاء تسجيل الدخول لمتابعة العمليات</p>
+            </div>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="login-username" required placeholder="اسم المستخدم" style="width:100%; padding:12px; border-radius:8px; background: rgba(15, 23, 42, 0.6); color:#fff; border: 1px solid var(--border-color); outline:none; font-family: 'Cairo', sans-serif;">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" style="direction:ltr; text-align:left;">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" style="background: var(--gold-primary); color:#111; border:none;">تسجيل الدخول الآمن</button>
+            </form>
+            <div class="login-footer">
+                © 2026 عطور زين المحمدي. جميع الحقوق محفوظة.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-sync.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الكابتن - عطور زين المحمدي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="firebase-sync.js"></script>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --gold-primary: #d4af37;
+            --gold-hover: #fcd34d;
+            --gold-light: rgba(212, 175, 55, 0.1);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 70px; /* Space for bottom nav on mobile */
+        }
+
+        /* Header */
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--gold-primary);
+        }
+
+        .header-title i {
+            font-size: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .btn-logout {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .page-links {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 10px 15px 0;
+        }
+
+        .page-links a {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 10px;
+            background: rgba(212, 175, 55, 0.08);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 13px;
+            transition: var(--transition);
+        }
+
+        .page-links a:hover {
+            background: rgba(212, 175, 55, 0.18);
+            color: var(--gold-primary);
+        }
+
+        /* Main Container */
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Order Cards */
+        .order-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: var(--transition);
+        }
+
+        .order-card:hover {
+            border-color: var(--gold-primary);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .order-id {
+            color: var(--gold-primary);
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .order-date {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .order-section-title {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: bold;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .order-address {
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.02);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-right: 3px solid var(--gold-primary);
+        }
+
+        .order-items {
+            font-size: 13px;
+            margin-bottom: 10px;
+            background: rgba(255,255,255,0.01);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .order-item-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .order-item-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-total-collected {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+        }
+
+        .order-total-collected span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .order-total-collected strong {
+            font-size: 17px;
+            color: var(--success);
+        }
+
+        .gps-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #3b82f6;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            margin-bottom: 12px;
+            transition: var(--transition);
+        }
+
+        .gps-btn:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-action {
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+
+        .btn-confirm {
+            background-color: var(--success);
+            color: #111;
+        }
+
+        .btn-confirm:hover {
+            opacity: 0.9;
+        }
+
+        .btn-reject {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--danger);
+        }
+
+        .btn-reject:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-claim {
+            width: 100%;
+            background: var(--gold-primary);
+            color: #111;
+        }
+
+        .btn-claim:hover {
+            background-color: var(--gold-hover);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 600;
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 33%;
+            padding: 8px 0;
+        }
+
+        .nav-tab i {
+            font-size: 18px;
+        }
+
+        .nav-tab.active {
+            color: var(--gold-primary);
+        }
+
+        .badge {
+            background-color: var(--danger);
+            color: white;
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            position: absolute;
+            top: 6px;
+            right: 25%;
+            font-weight: bold;
+        }
+
+        .nav-tab-wrapper {
+            position: relative;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Login Overlay */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 30px 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .login-logo {
+            color: var(--gold-primary);
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .login-box h2 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            text-align: right;
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .form-control:focus {
+            border-color: var(--gold-primary);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--gold-primary);
+            color: #111;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background-color: var(--gold-hover);
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .no-orders i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+
+        .privacy-alert {
+            background: rgba(212, 175, 55, 0.05);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            font-size: 11px;
+            color: var(--gold-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-box">
+            <div class="login-logo"><i class="fas fa-motorcycle"></i></div>
+            <h2>بوابة الكابتن (المناديب)</h2>
+            <p>تسجيل الدخول لمتابعة واستلام الشحنات اليومية</p>
+            
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>اسم المستخدم</label>
+                    <input type="text" id="username" class="form-control" placeholder="اسم المستخدم الخاص بك" required style="direction: ltr; text-align: left;">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required style="direction: ltr; text-align: left;">
+                </div>
+                <button type="submit" class="btn-login">تسجيل الدخول الآمن</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Portal Header -->
+    <header>
+        <div class="header-title">
+            <i class="fas fa-motorcycle"></i>
+            <h1>عطور زين - بوابة الكابتن</h1>
+        </div>
+        <div class="user-info">
+            <span id="captain-name">كابتن ...</span>
+            <button class="btn-logout" onclick="handleLogout()" title="تسجيل الخروج">
+                <i class="fas fa-sign-out-alt"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="page-links">
+        <a href="index.html">الصفحة الرئيسية</a>
+        <a href="dashboard.html">لوحة الإدارة</a>
+        <a href="store.html">متجر العطور</a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="container">
+        
+        <!-- Tab 1: Active Assigned Orders -->
+        <div id="tab-active" class="tab-content active">
+            <div class="privacy-alert">
+                <i class="fas fa-shield-halved"></i>
+                <span>احتراماً للخصوصية، تم حجب الأسماء والهواتف. اعتمد على اللوكيشن والتوصيل المباشر.</span>
+            </div>
+            <div id="active-orders-list">
+                <!-- Loaded Dynamically -->
+            </div>
+        </div>
+
+        <!-- Tab 2: Available Unassigned Orders -->
+        <div id="tab-available" class="tab-content">
+            <div id="available-orders-list">
+                <!-- Loaded Dynamically -->
+            </div>
+        </div>
+
+        <!-- Tab 3: Delivery History -->
+        <div id="tab-history" class="tab-content">
+            <div id="history-orders-list">
+                <!-- Loaded Dynamically -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-tab active" onclick="switchTab('active', this)">
+            <div class="nav-tab-wrapper">
+                <i class="fas fa-truck-loading"></i>
+                <span>شحناتي الحالية</span>
+                <span class="badge" id="active-badge" style="display: none;">0</span>
+            </div>
+        </button>
+        
+        <button class="nav-tab" onclick="switchTab('available', this)">
+            <div class="nav-tab-wrapper">
+                <i class="fas fa-boxes-packing"></i>
+                <span>طلبات متاحة</span>
+                <span class="badge" id="available-badge" style="display: none; background-color: var(--gold-primary); color: #111;">0</span>
+            </div>
+        </button>
+        
+        <button class="nav-tab" onclick="switchTab('history', this)">
+            <div class="nav-tab-wrapper">
+                <i class="fas fa-clipboard-list"></i>
+                <span>سجل تسليماتي</span>
+            </div>
+        </button>
+    </nav>
+
+    <script>
+        // Global variables
+        let currentCaptain = null;
+
+        // On document load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.initFirebaseSync === 'function') {
+                initFirebaseSync();
+                if (typeof window.subscribeToFirebaseOrders === 'function') {
+                    subscribeToFirebaseOrders(() => {
+                        if (currentCaptain) renderPortal();
+                    });
+                }
+            }
+            checkAuth();
+            if (currentCaptain) {
+                renderPortal();
+            }
+        });
+
+        // Check authentication state
+        function checkAuth() {
+            const isLogged = sessionStorage.getItem('zain_logged_in') === 'true';
+            const role = sessionStorage.getItem('user_role');
+            
+            if (isLogged && role === 'delivery') {
+                currentCaptain = {
+                    id: sessionStorage.getItem('delivery_man_id'),
+                    name: sessionStorage.getItem('delivery_man_name')
+                };
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('captain-name').innerText = 'كابتن / ' + currentCaptain.name;
+            } else {
+                sessionStorage.removeItem('zain_logged_in');
+                sessionStorage.removeItem('user_role');
+                sessionStorage.removeItem('delivery_man_id');
+                sessionStorage.removeItem('delivery_man_name');
+                document.getElementById('login-overlay').style.display = 'flex';
+            }
+        }
+
+        // Login handling
+        async function handleLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username').value.trim();
+            const passwordInput = document.getElementById('password').value.trim();
+
+            let deliveryMen = [];
+            if (typeof window.getDeliveryMen === 'function') {
+                try {
+                    deliveryMen = await window.getDeliveryMen();
+                } catch (err) {
+                    console.warn('Remote delivery men fetch failed, falling back to local:', err);
+                    deliveryMen = JSON.parse(localStorage.getItem('zain_delivery_men') || '[]');
+                }
+            } else {
+                deliveryMen = JSON.parse(localStorage.getItem('zain_delivery_men') || '[]');
+            }
+
+            const deliveryMan = deliveryMen.find(d => d.username === usernameInput && d.password === passwordInput);
+
+            if (deliveryMan) {
+                sessionStorage.setItem('zain_logged_in', 'true');
+                sessionStorage.setItem('user_role', 'delivery');
+                sessionStorage.setItem('delivery_man_id', deliveryMan.id);
+                sessionStorage.setItem('delivery_man_name', deliveryMan.name);
+                
+                currentCaptain = {
+                    id: deliveryMan.id,
+                    name: deliveryMan.name
+                };
+                
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('captain-name').innerText = 'كابتن / ' + deliveryMan.name;
+                
+                renderPortal();
+                alert(`🔓 مرحباً يا كابتن ${deliveryMan.name}! تم تسجيل دخولك بنجاح.`);
+            } else {
+                alert('❌ اسم المستخدم أو كلمة المرور غير صحيحة! يرجى التواصل مع المدير.');
+            }
+        }
+
+        // Logout
+        function handleLogout() {
+            if (confirm('هل أنت متأكد من رغبتك في تسجيل الخروج؟')) {
+                sessionStorage.removeItem('zain_logged_in');
+                sessionStorage.removeItem('user_role');
+                sessionStorage.removeItem('delivery_man_id');
+                sessionStorage.removeItem('delivery_man_name');
+                window.location.reload();
+            }
+        }
+
+        // Tab switcher
+        window.switchTab = (tabId, element) => {
+            // Remove active classes
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            // Add active class
+            element.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            renderPortal();
+        };
+
+        // Portal rendering
+        function renderPortal() {
+            if (!currentCaptain) return;
+
+            const orders = typeof window.getSyncedOnlineOrders === 'function'
+                ? getSyncedOnlineOrders()
+                : JSON.parse(localStorage.getItem('zain_online_orders') || '[]');
+            
+            // 1. Filter orders
+            const activeOrders = orders.filter(o => o.deliveryManId === currentCaptain.id && o.status === 'pending');
+            const availableOrders = orders.filter(o => (o.deliveryManId === '' || !o.deliveryManId) && o.status === 'pending');
+            const historyOrders = orders.filter(o => o.deliveryManId === currentCaptain.id && o.status !== 'pending');
+
+            // Update tab badges
+            const activeBadge = document.getElementById('active-badge');
+            if (activeOrders.length > 0) {
+                activeBadge.innerText = activeOrders.length;
+                activeBadge.style.display = 'inline-block';
+            } else {
+                activeBadge.style.display = 'none';
+            }
+
+            const availableBadge = document.getElementById('available-badge');
+            if (availableOrders.length > 0) {
+                availableBadge.innerText = availableOrders.length;
+                availableBadge.style.display = 'inline-block';
+            } else {
+                availableBadge.style.display = 'none';
+            }
+
+            // 2. Render Tab 1 (Active)
+            const activeList = document.getElementById('active-orders-list');
+            activeList.innerHTML = '';
+            if (activeOrders.length === 0) {
+                activeList.innerHTML = `
+                    <div class="no-orders">
+                        <i class="fas fa-truck-loading"></i>
+                        <p>لا توجد شحنات مسندة إليك حالياً.</p>
+                        <p style="font-size: 12px; margin-top: 5px;">تصفح علامة تبويب "طلبات متاحة" لاستلام أوردرات جديدة!</p>
+                    </div>
+                `;
+            } else {
+                activeOrders.forEach(order => {
+                    const card = createOrderCard(order, 'active');
+                    activeList.appendChild(card);
+                });
+            }
+
+            // 3. Render Tab 2 (Available)
+            const availableList = document.getElementById('available-orders-list');
+            availableList.innerHTML = '';
+            if (availableOrders.length === 0) {
+                availableList.innerHTML = `
+                    <div class="no-orders">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        <p>لا توجد طلبات معلقة متاحة للاستلام.</p>
+                        <p style="font-size: 12px; margin-top: 5px;">كل الطلبات تم إسنادها للمناديب بنجاح!</p>
+                    </div>
+                `;
+            } else {
+                availableOrders.forEach(order => {
+                    const card = createOrderCard(order, 'available');
+                    availableList.appendChild(card);
+                });
+            }
+
+            // 4. Render Tab 3 (History)
+            const historyList = document.getElementById('history-orders-list');
+            historyList.innerHTML = '';
+            if (historyOrders.length === 0) {
+                historyList.innerHTML = `
+                    <div class="no-orders">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>سجل تسليماتك فارغ حتى الآن.</p>
+                    </div>
+                `;
+            } else {
+                historyOrders.forEach(order => {
+                    const card = createOrderCard(order, 'history');
+                    historyList.appendChild(card);
+                });
+            }
+        }
+
+        // Helper to generate order cards
+        function createOrderCard(order, type) {
+            const card = document.createElement('div');
+            card.className = 'order-card';
+
+            const itemsRows = order.items.map(item => `
+                <div class="order-item-row">
+                    <span>${item.name}</span>
+                    <strong>× ${item.qty}</strong>
+                </div>
+            `).join('');
+
+            let actionArea = '';
+            if (type === 'active') {
+                actionArea = `
+                    ${order.customer.location ? `<a href="${order.customer.location}" target="_blank" class="gps-btn"><i class="fas fa-map-location-dot"></i> فتح اللوكيشن على الخريطة GPS</a>` : ''}
+                    <div class="action-buttons">
+                        <button class="btn-action btn-confirm" onclick="updateStatus('${order.id}', 'delivered')"><i class="fas fa-check"></i> تم التوصيل</button>
+                        <button class="btn-action btn-reject" onclick="updateStatus('${order.id}', 'not_received')"><i class="fas fa-xmark"></i> لم يستلم</button>
+                    </div>
+                `;
+            } else if (type === 'available') {
+                actionArea = `
+                    <button class="btn-action btn-claim" onclick="claimOrder('${order.id}')"><i class="fas fa-motorcycle"></i> قبول واستلام الشحنة لتوصيلها</button>
+                `;
+            } else if (type === 'history') {
+                let statusText = '';
+                let statusColor = '';
+                if (order.status === 'delivered') {
+                    statusText = '✅ تم التوصيل بنجاح';
+                    statusColor = 'var(--success)';
+                } else if (order.status === 'not_received') {
+                    statusText = '❌ مرتجع (لم يستلم العميل)';
+                    statusColor = 'var(--danger)';
+                } else {
+                    statusText = 'ملغي';
+                    statusColor = 'var(--text-muted)';
+                }
+                actionArea = `
+                    <div style="text-align: center; font-weight: bold; color: ${statusColor}; font-size: 13px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.03);">
+                        ${statusText}
+                    </div>
+                `;
+            }
+
+            const addressDetails = `
+                <div class="order-address">
+                    <strong>المحافظة:</strong> ${order.governorate || order.shippingArea || 'غير محددة'}<br>
+                    <strong>العنوان:</strong> ${order.customer.address}
+                </div>
+            `;
+
+            card.innerHTML = `
+                <div class="order-header">
+                    <span class="order-id">${order.id}</span>
+                    <span class="order-date">${order.date}</span>
+                </div>
+                
+                <div class="order-section-title"><i class="fas fa-map-pin"></i> عنوان التوصيل</div>
+                ${addressDetails}
+                
+                <div class="order-section-title"><i class="fas fa-spray-can"></i> محتوى الفاتورة</div>
+                <div class="order-items">
+                    ${itemsRows}
+                </div>
+                
+                <div class="order-total-collected">
+                    <span>الإجمالي المطلوب تحصيله:</span>
+                    <strong>${order.total} ج.م</strong>
+                </div>
+                
+                ${actionArea}
+            `;
+
+            return card;
+        }
+
+        // Claim order logic for representatives
+        window.claimOrder = (orderId) => {
+            if (!currentCaptain) return;
+            if (confirm(`هل أنت متأكد من رغبتك في استلام وقبول الشحنة رقم ${orderId} وتوصيلها للعميل؟`)) {
+                let orders = typeof window.getSyncedOnlineOrders === 'function'
+                    ? getSyncedOnlineOrders()
+                    : JSON.parse(localStorage.getItem('zain_online_orders') || '[]');
+                const order = orders.find(o => o.id === orderId);
+                
+                if (order) {
+                    order.deliveryManId = currentCaptain.id;
+                    order.deliveryManName = currentCaptain.name;
+
+                    const persist = typeof window.saveOrderToFirebase === 'function'
+                        ? saveOrderToFirebase(order)
+                        : Promise.resolve().then(() => localStorage.setItem('zain_online_orders', JSON.stringify(orders)));
+
+                    persist.then(() => {
+                        alert(`✅ تم استلام الشحنة وإضافتها لـ "شحناتي الحالية" بنجاح!\nبالتوفيق يا كابتن.`);
+                        renderPortal();
+                    }).catch(err => {
+                        console.warn('Failed to sync claimed order:', err);
+                        localStorage.setItem('zain_online_orders', JSON.stringify(orders));
+                        alert(`⚠️ حدث خطأ أثناء حفظ الحالة عبر الشبكة، تم حفظها محلياً مؤقتاً.`);
+                        renderPortal();
+                    });
+                }
+            }
+        };
+
+        // Update status from representative portal
+        window.updateStatus = (orderId, newStatus) => {
+            if (!currentCaptain) return;
+            
+            let orders = typeof window.getSyncedOnlineOrders === 'function'
+                ? getSyncedOnlineOrders()
+                : JSON.parse(localStorage.getItem('zain_online_orders') || '[]');
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            if (newStatus === 'delivered') {
+                if (confirm(`هل تؤكد تسليم الطلب رقم ${orderId} وتحصيل مبلغ ${order.total} ج.م؟`)) {
+                    // Check stock inside productsArray if available or just update order status
+                    // To do stock reduction we must access zain_products
+                    let productsArray = JSON.parse(localStorage.getItem('zain_products') || '[]');
+                    let canProcess = true;
+                    
+                    order.items.forEach(item => {
+                        const prod = productsArray.find(p => p.id === item.id || p.name === item.name);
+                        if (!prod || prod.showroomStock < item.qty) {
+                            canProcess = false;
+                            alert(`⚠️ عجز مخزني! الصنف "${item.name}" ليس لديه كمية كافية بالمعرض لتلبية الطلب. المتوفر بالفرع: ${prod ? prod.showroomStock : 0}، المطلوب: ${item.qty}`);
+                        }
+                    });
+
+                    if (!canProcess) return;
+
+                    // Deduct stock
+                    order.items.forEach(item => {
+                        const prod = productsArray.find(p => p.id === item.id || p.name === item.name);
+                        if (prod) {
+                            prod.showroomStock -= item.qty;
+                            prod.lastUpdate = new Date().toLocaleString('ar-EG');
+                        }
+                    });
+
+                    localStorage.setItem('zain_products', JSON.stringify(productsArray));
+                    order.status = 'delivered';
+
+                    const persist = typeof window.saveOrderToFirebase === 'function'
+                        ? saveOrderToFirebase(order)
+                        : Promise.resolve().then(() => localStorage.setItem('zain_online_orders', JSON.stringify(orders)));
+
+                    persist.then(() => {
+                        logHistory(order.id, order.total, currentCaptain.name);
+                        alert(`✅ ممتاز! تم تأكيد توصيل الطلب بنجاح وتحديث المخزون بنجاح.`);
+                        renderPortal();
+                    }).catch(err => {
+                        console.warn('Failed to sync delivery status:', err);
+                        localStorage.setItem('zain_online_orders', JSON.stringify(orders));
+                        logHistory(order.id, order.total, currentCaptain.name);
+                        alert(`⚠️ تم تحديث الطلب محلياً ولكن حدث خطأ أثناء المزامنة الشبكية.`);
+                        renderPortal();
+                    });
+                }
+            } else if (newStatus === 'not_received') {
+                if (confirm(`هل تريد تسجيل حالة الطلب رقم ${orderId} كـ "عدم استلام" (مرتجع)؟`)) {
+                    order.status = 'not_received';
+                    const persist = typeof window.saveOrderToFirebase === 'function'
+                        ? saveOrderToFirebase(order)
+                        : Promise.resolve().then(() => localStorage.setItem('zain_online_orders', JSON.stringify(orders)));
+
+                    persist.then(() => {
+                        alert(`ℹ️ تم تسجيل حالة الطلب كمرتجع.`);
+                        renderPortal();
+                    }).catch(err => {
+                        console.warn('Failed to sync returned status:', err);
+                        localStorage.setItem('zain_online_orders', JSON.stringify(orders));
+                        alert(`⚠️ تم تحديث الحالة محلياً ولكن حدث خطأ أثناء المزامنة.`);
+                        renderPortal();
+                    });
+                }
+            }
+        };
+
+        // Helper to log history in localStorage
+        function logHistory(orderId, total, captainName) {
+            try {
+                let history = JSON.parse(localStorage.getItem('zain_history') || '[]');
+                const newLog = {
+                    date: new Date().toLocaleString('ar-EG'),
+                    productName: `طلب أونلاين ${orderId}`,
+                    opType: 'op-sell',
+                    qtyChange: `توصيل كابتن: ${captainName}`,
+                    user: 'الكابتن',
+                    notes: `تم تسليم الطلب بنجاح وتحصيل ${total} ج.م`
+                };
+                history.unshift(newLog);
+                localStorage.setItem('zain_history', JSON.stringify(history));
+            } catch (e) {
+                console.error('History log failed:', e);
+            }
+        }
+    </script>
+</body>
+</html>

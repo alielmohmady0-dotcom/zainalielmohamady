@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مينو المشروع - عطور زين</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #111827;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #d4af37;
+            --accent-soft: rgba(212, 175, 55, 0.14);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, rgba(212,175,55,.18), transparent 40%), #0f172a;
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            padding: 20px;
+        }
+        .page-shell {
+            width: 100%;
+            max-width: 520px;
+            padding: 28px;
+            border-radius: 24px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+        .page-shell h1 {
+            font-size: 28px;
+            margin-bottom: 12px;
+            color: var(--accent);
+        }
+        .page-shell p {
+            margin-bottom: 24px;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+        .links-grid {
+            display: grid;
+            gap: 14px;
+        }
+        .links-grid a {
+            display: block;
+            padding: 16px 18px;
+            border-radius: 16px;
+            background: #111827;
+            border: 1px solid rgba(212,175,55,0.16);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 16px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .links-grid a:hover {
+            transform: translateY(-2px);
+            background: rgba(212,175,55,0.12);
+        }
+        .links-grid a span {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .hint {
+            margin-top: 22px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <h1>قائمة صفحات المشروع</h1>
+        <p>افتح الصفحة المناسبة لك عبر الرابط التالي. كل صفحة تعمل بشكل مستقل في المستعرض.</p>
+        <div class="links-grid">
+            <a href="store.html"><span>متجر</span> - واجهة شراء المنتجات</a>
+            <a href="dashboard.html"><span>لوحة الإدارة</span> - التحكم في المخزون والمبيعات</a>
+            <a href="delivery.html"><span>بوابة المندوبين</span> - واجهة الكابتن لتتبع الطلبات</a>
+        </div>
+        <p class="hint">إذا كنت تريد فتح المشروع من البداية، استخدم هذا الملف: <strong>index.html</strong></p>
+    </div>
+</body>
+</html>
